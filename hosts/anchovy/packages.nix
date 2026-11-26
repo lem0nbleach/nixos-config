@@ -47,6 +47,7 @@ in
     librepodsPKG
     slack
     jellyfin-desktop
+    zed-editor
 
     # Games
     prismlauncher

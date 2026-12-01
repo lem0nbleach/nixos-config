@@ -6,6 +6,7 @@
       ../../hjem/croaker.nix
       ../../modules
       ../../modules/desktop/hyprland.nix
+      ./modules/bedtime.nix
       ./packages.nix
       ./hardware-configuration.nix
     ];

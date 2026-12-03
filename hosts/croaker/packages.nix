@@ -18,6 +18,7 @@ in
     ripgrep
     gcc
     vscode
+    zed-editor
     wget
     kitty
     foot

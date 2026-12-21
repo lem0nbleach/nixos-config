@@ -12,6 +12,18 @@ local terminal    = "foot"
 ---- MONITORS ----
 ------------------
 
+-- The lid may already be closed when the session starts or the config is
+-- reloaded; in that case don't bring eDP-1 up at all.
+local function lid_is_closed()
+    local f = io.open("/proc/acpi/button/lid/LID0/state", "r")
+    if not f then
+        return false
+    end
+    local closed = f:read("*a"):match("closed") ~= nil
+    f:close()
+    return closed
+end
+
 hl.monitor({
     output   = "DP-1",
     mode     = "2560x1440@144",
@@ -20,12 +32,19 @@ hl.monitor({
     vrr      = 3,
 })
 
-hl.monitor({
-    output   = "eDP-1",
-    mode     = "2880x1920@120",
-    position = "auto-right",
-    scale    = 1.6,
-})
+if lid_is_closed() then
+    hl.monitor({
+        output   = "eDP-1",
+        disabled = true,
+    })
+else
+    hl.monitor({
+        output   = "eDP-1",
+        mode     = "2880x1920@120",
+        position = "auto-right",
+        scale    = 1.6,
+    })
+end
 
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----
@@ -152,9 +171,6 @@ hl.on("hyprland.start", function()
     -- Session apps: both live in the scratchpad (no Jellyfin on the laptop)
     hl.exec_cmd("vesktop")
     hl.exec_cmd("todoist-electron")
-    -- If the session starts with the lid already closed (e.g. docked boot),
-    -- disable the internal panel just as the lid-switch binding would.
-    hl.exec_cmd("grep -q closed /proc/acpi/button/lid/LID0/state && hyprctl keyword monitor 'eDP-1,disable' || true")
 end)
 
 -----------------
@@ -209,8 +225,13 @@ hl.bind(mainMod .. " + code:61", hl.dsp.exec_cmd("notify-send \"Battery Level: $
 
 -- Lid switch: disable the internal panel when closed so only the external
 -- monitor is used, and re-enable it at its usual place when opened.
-hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("hyprctl keyword monitor 'eDP-1,disable'"), { locked = true })
-hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("hyprctl keyword monitor 'eDP-1,2880x1920@120,auto-right,1.6'"), { locked = true })
+-- Lua configs must use `hyprctl eval`; `hyprctl keyword` is a no-op here.
+hl.bind("switch:on:Lid Switch",
+    hl.dsp.exec_cmd([[hyprctl eval 'hl.monitor({ output = "eDP-1", disabled = true })']]),
+    { locked = true })
+hl.bind("switch:off:Lid Switch",
+    hl.dsp.exec_cmd([[hyprctl eval 'hl.monitor({ output = "eDP-1", disabled = false, mode = "2880x1920@120", position = "auto-right", scale = 1.6 })']]),
+    { locked = true })
 
 --------------------------
 ---- WINDOW RULES ----

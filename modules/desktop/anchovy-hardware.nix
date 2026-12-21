@@ -7,6 +7,9 @@ lib.mkIf config.anchovy {
   # Closing the lid must actually suspend. It used to be "lock", which logind
   # only turns into a lock-session request; with no locker installed that was a
   # no-op, so the laptop stayed awake with the session open.
+  # HandleLidSwitchDocked also covers the "more than one display connected"
+  # case, so closing the lid while the external monitor is attached leaves the
+  # session running (Hyprland then disables eDP-1 via the lid-switch binding).
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend";
     HandleLidSwitchExternalPower = "suspend";

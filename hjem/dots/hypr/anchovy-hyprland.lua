@@ -1,7 +1,7 @@
 -- Hyprland configuration for anchovy (laptop)
 -- Lua config (Hyprland 0.55.4). Translated from anchovy-hyprland.conf.
--- Laptop-specific: eDP-1 only, touchpad scroll factor, tearing on, shadows off,
--- brightness/volume/media keys, battery readout.
+-- Laptop-specific: eDP-1 + external DP-1, touchpad scroll factor, tearing on,
+-- shadows off, brightness/volume/media keys, battery readout.
 
 local fileManager = "foot -e yazi"
 local mainMod     = "SUPER"
@@ -13,9 +13,17 @@ local terminal    = "foot"
 ------------------
 
 hl.monitor({
+    output   = "DP-1",
+    mode     = "2560x1440@144",
+    position = "0x0",
+    scale    = 1,
+    vrr      = 3,
+})
+
+hl.monitor({
     output   = "eDP-1",
     mode     = "2880x1920@120",
-    position = "0x0",
+    position = "auto-right",
     scale    = 1.6,
 })
 
@@ -144,6 +152,9 @@ hl.on("hyprland.start", function()
     -- Session apps: both live in the scratchpad (no Jellyfin on the laptop)
     hl.exec_cmd("vesktop")
     hl.exec_cmd("todoist-electron")
+    -- If the session starts with the lid already closed (e.g. docked boot),
+    -- disable the internal panel just as the lid-switch binding would.
+    hl.exec_cmd("grep -q closed /proc/acpi/button/lid/LID0/state && hyprctl keyword monitor 'eDP-1,disable' || true")
 end)
 
 -----------------
@@ -174,6 +185,7 @@ hl.bind(mainMod .. " + mouse_up",   hl.dsp.focus({ workspace = "e-1" }))
 hl.bind("Print", hl.dsp.exec_cmd("grim -g \"$(slurp -d)\" - | stash-copy"))
 
 hl.bind(mainMod .. " + mouse:272",         hl.dsp.window.drag(),   { mouse = true })
+hl.bind(mainMod .. " + mouse:273",         hl.dsp.window.resize(), { mouse = true })
 hl.bind(mainMod .. " + SHIFT + mouse:272", hl.dsp.window.resize(), { mouse = true })
 
 hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
@@ -194,6 +206,11 @@ hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })
 
 hl.bind(mainMod .. " + code:61", hl.dsp.exec_cmd("notify-send \"Battery Level: $(cat /sys/class/power_supply/BAT1/capacity)%\""))
+
+-- Lid switch: disable the internal panel when closed so only the external
+-- monitor is used, and re-enable it at its usual place when opened.
+hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("hyprctl keyword monitor 'eDP-1,disable'"), { locked = true })
+hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("hyprctl keyword monitor 'eDP-1,2880x1920@120,auto-right,1.6'"), { locked = true })
 
 --------------------------
 ---- WINDOW RULES ----

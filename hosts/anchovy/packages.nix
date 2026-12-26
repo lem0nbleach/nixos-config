@@ -2,6 +2,9 @@
 let
   stashPKG = inputs.stash.packages.x86_64-linux.default;
   librepodsPKG = inputs.librepods.packages.x86_64-linux.default;
+  # 26.05's vesktop 1.6.5 is incompatible with the current Vencord bundle and
+  # breaks Wayland screen sharing; 1.6.9 has the fixed screenshare picker.
+  vesktopPKG = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.vesktop;
 
 in
 {
@@ -35,7 +38,7 @@ in
     presenterm
     thunderbird
     obsidian
-    vesktop
+    vesktopPKG
     libreoffice
     networkmanagerapplet
     prismlauncher

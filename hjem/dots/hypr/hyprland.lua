@@ -168,6 +168,8 @@ end)
 -----------------
 
 hl.bind(mainMod .. " + code:59", hl.dsp.exec_cmd("hyprshutdown -t 'Shutting down' --post-cmd 'systemctl poweroff'"))
+-- Physical power button; logind's power key is inhibited while the session is active.
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("hyprshutdown -t 'Shutting down' --post-cmd 'systemctl poweroff'"), { locked = true })
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))

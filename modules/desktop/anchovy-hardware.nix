@@ -78,20 +78,6 @@ lib.mkIf config.anchovy {
     };
   };
 
-  # Let Hyprland's XF86PowerOff binding run hyprshutdown instead of logind
-  # powering off immediately. The inhibitor only exists while the graphical
-  # session is active, so the power key keeps logind's default poweroff
-  # behavior at the login screen and outside Hyprland.
-  systemd.user.services.hyprland-power-key-inhibitor = {
-    description = "Let Hyprland handle the power key";
-    wantedBy = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
-    serviceConfig = {
-      Type = "simple";
-      ExecStart = ''${pkgs.systemd}/bin/systemd-inhibit --what=handle-power-key --mode=block --who=Hyprland --why="Hyprland handles the power key" ${pkgs.coreutils}/bin/sleep infinity'';
-    };
-  };
 
   services.udev.extraRules = ''
     ACTION=="add", SUBSYSTEM=="backlight", RUN+="${pkgs.coreutils}/bin/chgrp video /sys/class/backlight/%k/brightness"

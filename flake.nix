@@ -42,6 +42,10 @@
       url = "github:hyprwm/hyprlauncher";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # First-party screenshot tool; not packaged in the pinned nixpkgs yet.
+    hyprscreenshot = {
+      url = "github:hyprwm/hyprscreenshot";
+    };
   };
 
   outputs = {
@@ -57,6 +61,7 @@
     hyprpwcenter,
     hyprqt6engine,
     hyprlauncher,
+    hyprscreenshot,
     ...
   }@inputs:
 

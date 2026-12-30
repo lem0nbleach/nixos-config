@@ -14,6 +14,7 @@ let
   hyprshutdownPKG = pkgs.hyprshutdown;
   hyprqt6enginePKG = inputs.hyprqt6engine.packages.x86_64-linux.default;
   hyprlauncherPKG = pkgs.hyprlauncher;
+  hyprscreenshotPKG = inputs.hyprscreenshot.packages.x86_64-linux.default;
   quickshellPKG = pkgs.quickshell;
   hyprsunsetScript = pkgs.writeShellApplication {
     name = "sunset-checker";
@@ -93,6 +94,7 @@ in
     hyprqt6enginePKG
     hyprlauncherPKG
     hyprshutdownPKG
+    hyprscreenshotPKG
     quickshellPKG
     pkgs.hyprpaper
     pkgs.hyprcursor

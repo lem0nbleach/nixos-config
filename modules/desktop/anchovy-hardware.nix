@@ -19,6 +19,25 @@ let
     exit 1
   '';
 
+  # Lid-switch helper for Hyprland. When no external display is connected the
+  # lid close should only suspend; disabling eDP-1 would leave Hyprland with no
+  # enabled outputs, so the panel stayed black after resume.
+  lidMonitor = pkgs.writeShellScriptBin "anchovy-lid-monitor" ''
+    hyprctl=${lib.getExe' pkgs.hyprland "hyprctl"}
+    case "''${1:-}" in
+      close)
+        if ${isDocked}/bin/is-docked; then
+          $hyprctl eval 'hl.monitor({ output = "eDP-1", disabled = true })'
+        fi
+        ;;
+      open)
+        if ! $hyprctl monitors | ${pkgs.gnugrep}/bin/grep -q '^Monitor eDP-1 ('; then
+          $hyprctl eval 'hl.monitor({ output = "eDP-1", disabled = false, mode = "2880x1920@120", position = "auto-right", scale = 1.6 })'
+        fi
+        ;;
+    esac
+  '';
+
   fprintServices = [
     "ly"
     "swaylock"
@@ -35,6 +54,7 @@ let
 in
 lib.mkIf config.anchovy {
   services.fprintd.enable = true;
+  environment.systemPackages = [ lidMonitor ];
 
   # Skip pam_fprintd while docked: pam_exec returning success jumps over the
   # immediately following fprintd rule, otherwise execution falls through to

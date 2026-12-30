@@ -225,14 +225,15 @@ hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = tr
 
 hl.bind(mainMod .. " + code:61", hl.dsp.exec_cmd("notify-send \"Battery Level: $(cat /sys/class/power_supply/BAT1/capacity)%\""))
 
--- Lid switch: disable the internal panel when closed so only the external
--- monitor is used, and re-enable it at its usual place when opened.
+-- Lid switch: disable the internal panel when closed only while an external
+-- monitor is connected; otherwise the lid close suspends and eDP-1 stays
+-- enabled so the display comes back on resume.
 -- Lua configs must use `hyprctl eval`; `hyprctl keyword` is a no-op here.
 hl.bind("switch:on:Lid Switch",
-    hl.dsp.exec_cmd([[hyprctl eval 'hl.monitor({ output = "eDP-1", disabled = true })']]),
+    hl.dsp.exec_cmd("anchovy-lid-monitor close"),
     { locked = true })
 hl.bind("switch:off:Lid Switch",
-    hl.dsp.exec_cmd([[hyprctl eval 'hl.monitor({ output = "eDP-1", disabled = false, mode = "2880x1920@120", position = "auto-right", scale = 1.6 })']]),
+    hl.dsp.exec_cmd("anchovy-lid-monitor open"),
     { locked = true })
 
 --------------------------

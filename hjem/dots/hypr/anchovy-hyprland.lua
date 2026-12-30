@@ -210,6 +210,8 @@ hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
 
 -- laptop hardware keys
+hl.bind("XF86PowerOff", hl.dsp.exec_cmd("hyprshutdown -t 'Shutting down' --post-cmd 'systemctl poweroff'"), { locked = true })
+
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 10%-"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl set +10%"), { locked = true, repeating = true })
 
